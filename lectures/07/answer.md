@@ -68,7 +68,7 @@
 2026-12-05T09:33:45.010000+00:00 2026/12/05/[$LATEST]3f1a5c3af385461795ddd50bce2ce71c REPORT RequestId: c7f001f5-a8f0-4ae5-893c-10819da04641 Duration: 4659.48 ms     Billed Duration: 5014 ms        Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 353.63 ms
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：  
 AWSでは、CloudFront・S3・Cognito・API Gateway・Lambda・CloudWatch Logs・Bedrockのようにサービスが役割ごとに分かれており、それぞれの機能やつながりを理解しながら設計や確認を進めることが重要だと感じた。
 
 ## 宿題
@@ -76,8 +76,8 @@ AWSでは、CloudFront・S3・Cognito・API Gateway・Lambda・CloudWatch Logs�
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
 - どこまで進んだか：基礎 / 実装 / 発展1 
-- やったこと：
-- 基礎の記録（動作・公開範囲・構成・月額試算）：
+- やったこと：  
+- 基礎の記録（動作・公開範囲・構成・月額試算）：  
 terraform apply は Resources: 36 added, 0 changed, 0 destroyed. で完了。  
 curl では認証なしでは API を利用できないことを確認。  
 
@@ -114,45 +114,53 @@ CloudWatch: https://aws.amazon.com/cloudwatch/pricing/
 CloudFront: https://aws.amazon.com/cloudfront/pricing/  
 Cognito: https://aws.amazon.com/cognito/pricing/  
 
-- AI ツールを使った箇所と、自分で確かめた範囲：不明箇所や実装のアドバイスはAI、自分自身で動作確認、内容の理解。  
+- AI ツールを使った箇所と、自分で確かめた範囲：  
+不明箇所や実装のアドバイスはAI、自分自身で動作確認、内容の理解。  
 
-- 気づき・疑問：AWS はトークン・実行時間・リクエスト・保存・ログなど、課金単位が分かれているため、前提をそろえて見積もる必要がある。また、実際に稼働させるサービスの場合、想定以上の利用でどの程度の金額の負担増になるか、事前のいくつかのシミュレーションが必要ではないか。特に、LLMのチャットを使用する場合、回答にどのモデルが必要なのか、よく検証しておくことが、コスト面では重要になってくるのではないか。
+- 気づき・疑問：  
+AWS はトークン・実行時間・リクエスト・保存・ログなど、課金単位が分かれているため、前提をそろえて見積もる必要がある。また、実際に稼働させるサービスの場合、想定以上の利用でどの程度の金額の負担増になるか、事前のいくつかのシミュレーションが必要ではないか。特に、LLMのチャットを使用する場合、回答にどのモデルが必要なのか、よく検証しておくことが、コスト面では重要になってくるのではないか。
 
 ### 実装 の記録
 
 - 変更したところと理由：回答にどのような変化があるのかを確認するため、simplechat/lambda/index.py の temperature を変更。
 
-- plan の差分（最後の行と、変わるリソース）：
+- plan の差分（最後の行と、変わるリソース）：  
 Plan: 0 to add, 1 to change, 0 to destroy.   
 変わるリソースは aws_lambda_function.chat 、source_code_hash が更新され、update in-place になった。
 
 - 変更の前後の結果（同じ質問での違い）：  
 
-変更前（temperature 0.7）：表現がやや緩やかで、一般的な注意書きとして答える傾向があった。（ただし、LLMの回答自体が正しいものだとは言えない）  
+変更前（temperature 0.7）：  
+表現がやや緩やかで、一般的な注意書きとして答える傾向があった。  
+（ただし、LLMの回答自体が正しいものだとは言えない）  
 
-回答抜粋：CloudFront ディストリビューションIDを公開する際には、いくつかのセキュリティリスクが関連します。以下に主なリスクとその対策を示します。機密情報を環境変数に格納し、Gitに含めないようにすることが推奨されます。CI/CDパイプラインやローカル開発環境で環境変数を設定します。  
+回答抜粋：  
+CloudFront ディストリビューションIDを公開する際には、いくつかのセキュリティリスクが関連します。以下に主なリスクとその対策を示します。機密情報を環境変数に格納し、Gitに含めないようにすることが推奨されます。CI/CDパイプラインやローカル開発環境で環境変数を設定します。  
 
-変更後（temperature 0.3）：やや断定的で、同じ内容でも言い切る形が増えた。（ただし、LLMの回答自体が正しいものだとは言えない）  
+変更後（temperature 0.3）：  
+やや断定的で、同じ内容でも言い切る形が増えた。  
+（ただし、LLMの回答自体が正しいものだとは言えない）  
 
-回答抜粋：`cloudfront_distribution_id` をGitに公開することは、潜在的なセキュリティリスクをもたらす可能性があります。`cloudfront_distribution_id` のような機密情報をGitに含めないでください。環境変数やシークレットマネージャー（例：AWS Secrets Manager、HashiCorp Vault、Travis CIのシークレット変数など）を使用して管理しましょう。  
+回答抜粋：  
+`cloudfront_distribution_id` をGitに公開することは、潜在的なセキュリティリスクをもたらす可能性があります。`cloudfront_distribution_id` のような機密情報をGitに含めないでください。環境変数やシークレットマネージャー（例：AWS Secrets Manager、HashiCorp Vault、Travis CIのシークレット変数など）を使用して管理しましょう。  
 
-- 戻し方と、戻した結果：
+- 戻し方と、戻した結果：  
 git restore simplechat/lambda/index.py で temperature を 0.7 に戻し、再度 terraform plan -out=day7.tfplan と terraform apply day7.tfplan を実行。  
 結果、Apply complete! Resources: 0 added, 1 changed, 0 destroyed. となった。
 
 ### 発展1 の記録
 
 - 接続先と、使ったモデル：Gemini API （gemini-3.5-flash-lite）  
-- API の仕様（認証・リクエストとレスポンスの形）： 
+- API の仕様（認証・リクエストとレスポンスの形）：   
 認証は x-goog-api-key を使う。  
 リクエストは contents / role / parts の形で送り、レスポンスは candidates[0].content.parts[0].text に本文、usageMetadata にトークン数が入る。  
 curl を実行し、candidates[0].content.parts[0].text と usageMetadata が返ることを確認した。 
 
-- API キーの渡し方：
-curl では x-goog-api-key: $GEMINI_API_KEY として渡した。
+- API キーの渡し方：  
+curl では x-goog-api-key: $GEMINI_API_KEY として渡した。  
 Lambda 側では aws secretsmanager create-secret --name simplechat/gemini-api-key --secret-string "$GEMINI_API_KEY" で Secrets Manager に保存し、GEMINI_SECRET_ARN を Lambda の環境変数に渡して読み出した。
 
-- 観測した失敗と、その原因・修正の根拠：
+- 観測した失敗と、その原因・修正の根拠：  
 途中で AWS の SSO トークンが期限切れになり、terraform plan が No valid credential sources found で失敗した。
 aws sso login --use-device-code --profile lecture-practical-ai-engineering をやり直し、
 export AWS_PROFILE=lecture-practical-ai-engineering を設定してから再実行したところ解消。
@@ -164,8 +172,8 @@ aws logs tail "/aws/lambda/$(terraform output -raw chat_lambda_function_name)" -
 2026-12-05T13:54:01.652000+00:00 2026/12/05/[$LATEST]0bb3c2f49d69458c9a1a2e0b8d875000 Gemini usage: {"promptTokenCount": 9, "candidatesTokenCount": 39, "totalTokenCount": 48, "promptTokensDetails": [{"modality": "TEXT", "tokenCount": 9}], "serviceTier": "standard"}
 2026-12-05T13:54:01.655000+00:00 2026/12/05/[$LATEST]0bb3c2f49d69458c9a1a2e0b8d875000 REPORT RequestId: 92d3187e-5653-473c-817e-133660a7b867 Duration: 3972.84 ms     Billed Duration: 4312 ms        Memory Size: 128 MB     Max Memory Used: 92 MB  Init Duration: 338.86 ms
 ```
-- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
- Plan: 0 to add, 1 to change, 1 to destroy.
+- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）   
+ Plan: 0 to add, 1 to change, 1 to destroy.  
  Using model: us.amazon.nova-lite-v1:0
 
 ```bash
@@ -183,9 +191,10 @@ aws logs tail "/aws/lambda/$(terraform output -raw chat_lambda_function_name)" -
 
 - 片付けの状況：済
 
-- `terraform destroy` の最後の行：Destroy complete! Resources: 36 destroyed.
+- `terraform destroy` の最後の行：  
+Destroy complete! Resources: 36 destroyed.
 
-- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：  
 Versions: 31 件を削除しました。
 DeleteMarkers: 19 件を削除しました。
-バケット simplechat-tfstate-<ACC>-us-east-1 を削除しました。
+バケット simplechat-tfstate-<ACCOUNT_ID>-us-east-1 を削除しました。
